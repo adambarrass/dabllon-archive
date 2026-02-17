@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dabllon Cat Archive</title>
+
+<!-- PWA Support -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f1a">
+
+<style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(180deg, #000000, #1a0033);
+  color: #eee;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.container {
+  padding: 15px;
+  max-width: 500px;
+  margin: auto;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #111;
+  border: 1px solid #5b21b6;
+  border-radius: 12px;
+  color: white;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: #6d28d9;
+  color: white;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.card {
+  background: #111;
+  border: 1px solid #5b21b6;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.card img {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌙 Dabllon Cat Archive</header>
+
+<div class="container">
+
+<input type="text" id="search" placeholder="Search the shadows...">
+
+<input type="text" id="name" placeholder="Item name">
+<textarea id="desc" placeholder="Description"></textarea>
+<input type="file" id="image" accept="image/*">
+<button onclick="addItem()">Seal Into Archive</button>
+
+<div id="items"></div>
+
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("dabllonArchive")) || [];
+
+function save() {
+  localStorage.setItem("dabllonArchive", JSON.stringify(items));
+}
+
+function render() {
+  const container = document.getElementById("items");
+  const search = document.getElementById("search").value.toLowerCase();
+  container.innerHTML = "";
+
+  items
+    .filter(item =>
+      item.name.toLowerCase().includes(search) ||
+      item.desc.toLowerCase().includes(search)
+    )
+    .forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <strong>${item.name}</strong>
+        <p>${item.desc}</p>
+        ${item.image ? `<img src="${item.image}">` : ""}
+        <button onclick="deleteItem(${index})">Delete</button>
+      `;
+      container.appendChild(div);
+    });
+}
+
+function addItem() {
+  const name = document.getElementById("name").value;
+  const desc = document.getElementById("desc").value;
+  const file = document.getElementById("image").files[0];
+
+  if (!name) return;
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      items.unshift({ name, desc, image: e.target.result });
+      save();
+      render();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    items.unshift({ name, desc, image: null });
+    save();
+    render();
+  }
+
+  document.getElementById("name").value = "";
+  document.getElementById("desc").value = "";
+  document.getElementById("image").value = "";
+}
+
+function deleteItem(index) {
+  items.splice(index, 1);
+  save();
+  render();
+}
+
+document.getElementById("search").addEventListener("input", render);
+
+render();
+</script>
+
+</body>
+</html>
